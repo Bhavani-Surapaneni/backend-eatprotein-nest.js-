@@ -82,8 +82,9 @@ cutover, run the API against a copy of the production schema**
 
 ## Deliberate differences from the PHP API
 
-Behaviour was kept identical unless listed here. Items marked ★ need a
-product decision before go-live.
+Behaviour was kept identical unless listed here. Items marked ★ were product
+decisions (2026-11-20): the three endpoints stay unported (the admin panel
+does not call them), and `sendNotification` no longer returns the token.
 
 | Area | PHP | NestJS |
 |---|---|---|
