@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+uploads/
+secrets/
+*.tsbuildinfo
+test/parity/fixtures.json
+test/parity/php.json
+test/parity/ts.json
