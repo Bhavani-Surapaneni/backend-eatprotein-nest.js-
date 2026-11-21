@@ -84,6 +84,17 @@ export function likeBoth(qb: Knex.QueryBuilder, column: string, value: unknown, 
   return qb.whereRaw(`${column} LIKE ? ESCAPE '!'`, [pattern]);
 }
 
+/**
+ * The `$match` argument of CodeIgniter 4.1 `like()` is typed `string`: a missing
+ * request value (null) threw a TypeError, so PHP answered 500. Kept.
+ */
+export function likeMatch(value: unknown): unknown {
+  if (value === null || value === undefined) {
+    throw new TypeError('CodeIgniter\\Database\\BaseBuilder::like(): Argument #2 ($match) must be of type string, null given');
+  }
+  return value;
+}
+
 const isEmpty = (v: unknown) => v === undefined || v === null || v === '' || v === '0' || v === 0 || v === false;
 
 /** CodeIgniter limit($limit, $offset): LIMIT n, plus OFFSET when the offset is not empty. */

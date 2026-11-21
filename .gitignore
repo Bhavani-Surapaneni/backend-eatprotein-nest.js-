@@ -10,3 +10,6 @@ secrets/
 test/parity/fixtures.json
 test/parity/php.json
 test/parity/ts.json
+
+# database dumps (may contain customer data)
+*.sql

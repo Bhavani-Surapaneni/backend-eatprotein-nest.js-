@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Knex } from 'knex';
-import { Db, likeBoth, Row } from '../../common/database/db.service';
+import { Db, likeBoth, likeMatch, Row } from '../../common/database/db.service';
 import { distanceBindings, distanceSql } from '../../common/database/geo';
 import { PriceModel, ProductImageModel, ProductModel, ProductTagModel, StoreProductModel } from '../../common/database/models';
 import { Models } from '../../common/database/models.service';
@@ -229,7 +229,7 @@ export class ProductService {
         ),
       )
       .where('s.status', 'YES');
-    likeBoth(qb, 'pn.product_name', keyword ?? '', 'after');
+    likeBoth(qb, 'pn.product_name', likeMatch(keyword), 'after');
     qb.groupBy('p.id').havingRaw('s.radius >= distance').orderBy('distance', 'asc');
     return (await this.countThenGet(qb)).rows;
   }

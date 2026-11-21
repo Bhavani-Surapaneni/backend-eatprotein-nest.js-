@@ -268,11 +268,11 @@ export class StoreRatingController {
     return R.saved(data);
   }
 
-  /** StoreRatingModel had no getList(): CodeIgniter returned null, so this always said "no records". */
+  /** StoreRatingModel has no getList(): CodeIgniter 4.1 throws "Call to undefined method", so PHP always answered 500. Kept. */
   @LegacyRoute('list')
   list(@Legacy() req: LegacyRequest) {
     requireMethod(req, 'get');
-    return listReply(null);
+    throw new Error('Call to undefined method StoreRatingModel::getList');
   }
 
   @LegacyRoute('delete')
@@ -311,11 +311,11 @@ export class StoreRecentController {
     return R.saved(data);
   }
 
-  /** StoreRecentModel had no getList(): always "no records" in PHP. */
+  /** StoreRecentModel has no getList(): CodeIgniter 4.1 throws "Call to undefined method", so PHP always answered 500. Kept. */
   @LegacyRoute('list')
   list(@Legacy() req: LegacyRequest) {
     requireMethod(req, 'get');
-    return listReply(null);
+    throw new Error('Call to undefined method StoreRecentModel::getList');
   }
 
   @LegacyRoute('delete')

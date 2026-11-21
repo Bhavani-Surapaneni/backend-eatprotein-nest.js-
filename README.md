@@ -95,6 +95,7 @@ does not call them), and `sendNotification` no longer returns the token.
 | Model `update()` with no id | updated **every row** | refused (500, logged) |
 | SQL built from request values | concatenated (injectable) | bound parameters, same results |
 | Unknown route | CodeIgniter HTML 404 page | JSON envelope, `404 - File Not Found` |
+| Unhandled error (500) | empty body, `text/html` | same status, JSON envelope `Something went wrong; try again` |
 | Nutrition JSON numbers | `25.0` for whole floats | `25` (same value; JS number formatting) |
 | Concurrency locks (`GET_LOCK`) | one PHP connection | pinned to one pooled connection per lock |
 | Rate limit (`nutrition/protein-calculator`, `nutrition/targets`) | CI throttler in file cache | same token bucket, in memory (per process) |
@@ -102,7 +103,9 @@ does not call them), and `sendNotification` no longer returns the token.
 
 Kept on purpose although they look like bugs (clients may depend on them):
 `StoreLike/*` answers 500 (the PHP model class is misnamed);
-`StoreRating`/`StoreRecent` lists always say "no records"; the cart's
+`StoreRating`/`StoreRecent` lists and `Home/getInfo` always answer 500;
+keyword searches without `keyword`, and distance queries with missing or
+non-numeric coordinates, answer 500 (PHP's SQL/TypeError); the cart's
 coupon-type query stays invalid (500); `PriceShare` saves `referrerBbonus` as
 null (field-name typo); offset 0 means "no limit" in the legacy list endpoints.
 Each is marked in the code; fixing them is a one-line change once the apps are

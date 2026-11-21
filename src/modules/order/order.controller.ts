@@ -291,7 +291,9 @@ ${rows}
   async getRefBouns(@Legacy() req: LegacyRequest) {
     requireMethod(req, 'get');
     const settings = await this.service.referralSettings();
-    const days = settings?.expire_days ?? '';
+    // PHP read $refPercent->expire_days on null when there was no row: a 500. Kept.
+    if (!settings) throw new Error('Attempt to read property "expire_days" on null');
+    const days = settings.expire_days ?? '';
     return `${phpDate('Y-m-d', strtotime(`+${days} days`) || 0)} MAX LIMIT ${days}`;
   }
 

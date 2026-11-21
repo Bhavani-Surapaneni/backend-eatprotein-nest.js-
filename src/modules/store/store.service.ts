@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Knex } from 'knex';
-import { Db, legacyPaginate, legacyPaginateLoose, likeBoth, Row } from '../../common/database/db.service';
+import { Db, legacyPaginate, legacyPaginateLoose, likeBoth, likeMatch, Row } from '../../common/database/db.service';
 import { distanceBindings, distanceSql } from '../../common/database/geo';
 import { StoreModel, StoreSectionCatModel, UserModel } from '../../common/database/models';
 import { Models } from '../../common/database/models.service';
@@ -165,7 +165,7 @@ export class StoreService {
         ),
       )
       .where('s.status', 'YES');
-    likeBoth(qb, 's.name', keyword ?? '');
+    likeBoth(qb, 's.name', likeMatch(keyword));
     qb.havingRaw('s.radius >= distance').orderBy('distance', 'asc');
     return legacyPaginateLoose(qb, limit, offset);
   }
@@ -173,14 +173,14 @@ export class StoreService {
   /** StoreModel::getAdminSearchStores() */
   adminSearch(keyword: unknown): Promise<Row[]> {
     const qb = this.db.table('store s').distinct('s.*');
-    likeBoth(qb, 's.name', keyword ?? '');
+    likeBoth(qb, 's.name', likeMatch(keyword));
     return qb.groupBy('s.id');
   }
 
   /** StoreModel::getnewAdminSearchStores(): { total, result }. */
   async newAdminSearch(keyword: unknown, limit: unknown, offset: unknown) {
     const qb = this.db.table('store s').distinct('s.*');
-    likeBoth(qb, 's.name', keyword ?? '');
+    likeBoth(qb, 's.name', likeMatch(keyword));
     qb.groupBy('s.id');
     paginateNew(qb, limit, offset);
     const total = await this.db.countAllResults(qb);

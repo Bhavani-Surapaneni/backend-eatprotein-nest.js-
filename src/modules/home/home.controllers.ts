@@ -41,9 +41,9 @@ export class HomeController {
   @LegacyRoute('getInfo')
   async getInfo(@Legacy() req: LegacyRequest) {
     requireMethod(req, 'get');
-    const errors = await this.validator.validate(null, 'city');
-    if (!empty(errors)) return R.result(false, errors, 'Required Parms are missing', Http.BAD_REQUEST);
-    return R.result(true, null, 'Records Retrived Successfully', Http.OK);
+    // Home::getInfo() validated an undefined $input. CodeIgniter turns that
+    // warning into an exception, so PHP always answered 500 here. Kept.
+    throw new Error('Undefined variable $input in Home::getInfo');
   }
 
   @LegacyRoute('refreshFAuthToken')
