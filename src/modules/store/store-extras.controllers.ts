@@ -224,8 +224,10 @@ export class StoreLikeController {
     throw new Error('StoreLike: the PHP model class did not exist (StoreLikeModel.php declares WishlistModel)');
   }
 
+  /** PHP checked for GET before touching the model, so other verbs got the usual 405. */
   @LegacyRoute('list')
-  list() {
+  list(@Legacy() req: LegacyRequest) {
+    requireMethod(req, 'get');
     return this.update();
   }
 
