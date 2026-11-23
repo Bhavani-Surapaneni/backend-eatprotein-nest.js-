@@ -41,7 +41,7 @@ export class ProductController {
     const input = requireJsonBody(req);
     if (empty(input.id)) {
       const errors = await this.validator.validate(input, 'productRules');
-      if (!empty(errors)) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.BAD_REQUEST);
+      if (Object.keys(errors).length > 0) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.BAD_REQUEST);
     }
     const data: Row = {};
     if (!empty(input.name)) data.product_name = input.name;

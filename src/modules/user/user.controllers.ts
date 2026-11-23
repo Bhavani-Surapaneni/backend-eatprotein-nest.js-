@@ -44,7 +44,7 @@ export class UserController {
   async addiOSUser(@Legacy() req: LegacyRequest) {
     const input = requireJsonBody(req);
     const errors = await this.validator.validate(input, 'signup');
-    if (!empty(errors)) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.METHOD_NOT_ALLOWED);
+    if (Object.keys(errors).length > 0) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.METHOD_NOT_ALLOWED);
     const data: Row = {
       name: input.name,
       email: input.email,
@@ -94,7 +94,7 @@ export class UserController {
   async login(@Legacy() req: LegacyRequest) {
     const input = requireJsonBody(req, 'post', Http.BAD_REQUEST, Msg.NO_RECORDS);
     const errors = await this.validator.validate(input, 'login');
-    if (!empty(errors)) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.METHOD_NOT_ALLOWED);
+    if (Object.keys(errors).length > 0) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.METHOD_NOT_ALLOWED);
     const user = await this.service.login(input.username, input.password);
     if (isLoginError(user)) return R.result(false, user, user, Http.BAD_REQUEST);
     return R.result(true, user, Msg.USER_LOGIN_SUCCESS, Http.OK);
@@ -113,7 +113,7 @@ export class UserController {
   private async lookup(req: LegacyRequest, customersOnly: boolean) {
     const input = requireJsonBody(req, 'post', Http.BAD_REQUEST, Msg.NO_RECORDS);
     const errors = await this.validator.validate(input, 'mobile');
-    if (!empty(errors)) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.METHOD_NOT_ALLOWED);
+    if (Object.keys(errors).length > 0) return R.result(false, errors, Msg.ERROR_FORM_FIELDS_REQUIRED, Http.METHOD_NOT_ALLOWED);
     const user = await this.service.findByLogin(input.username, customersOnly);
     if (isLoginError(user)) return R.result(false, null, user, Http.BAD_REQUEST);
     return R.result(true, user, Msg.USER_LOGIN_SUCCESS, Http.OK);

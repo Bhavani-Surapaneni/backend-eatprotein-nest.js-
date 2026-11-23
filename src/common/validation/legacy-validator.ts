@@ -114,7 +114,11 @@ function parseRule(rule: string): { name: string; param?: string } {
 export class LegacyValidator {
   constructor(private readonly db: Db) {}
 
-  /** `validateRequest($input, 'ruleSet')`: field → message for each failing field ({} when valid). */
+  /**
+   * `validateRequest($input, 'ruleSet')`: field → message for each failing field.
+   * Valid input gives {}. PHP returned [] (which empty() treats as empty), so
+   * callers must test Object.keys(errors).length, not empty(errors).
+   */
   async validate(input: Record<string, any> | null, ruleSet: string): Promise<Record<string, string>> {
     const rules = RULE_SETS[ruleSet];
     if (!rules) throw new Error(`Unknown validation rule set: ${ruleSet}`);
