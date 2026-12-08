@@ -137,7 +137,7 @@ export const SOURCE_GROUPS: Record<string, string[]> = {
   USDA: ['USDA'],
   FATSECRET: ['FATSECRET'],
   FSSAI: ['PRODUCT_LABEL', 'OPEN_FOOD_FACTS'],
-  EATPROTEIN: ['MANUAL', 'LAB_TESTED', 'LEGACY_IMPORT', 'ICMR_NIN', 'COMBO_CONTENTS'],
+  EATPROTEIN: ['MANUAL', 'LAB_TESTED', 'LEGACY_IMPORT', 'ICMR_NIN', 'INDIAN_RECIPE', 'COMBO_CONTENTS'],
 };
 
 export function sourceGroup(source: string | null): string | null {

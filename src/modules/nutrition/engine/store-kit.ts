@@ -9,6 +9,8 @@ export interface Hint {
   wholeFood: boolean;
   form: string | null;
   isBeverage: boolean;
+  /** Processing default for a fat with no ingredient list (ghee, butter, pressed oil: NOVA 2). */
+  nova?: number;
 }
 
 export const NO_HINT: Hint = { foodCategory: null, wholeFood: false, form: null, isBeverage: false };
@@ -19,6 +21,10 @@ const WHOLE_GRAIN =
   /whole|atta|brown|ragi|jowar|bajra|millet|korra|samai|arika|sama|oats?\b|barley|quinoa|dalia|broken wheat|wheat\b|red rice|black rice|kodo|foxtail|barnyard|teff|amaranth|rajgira|buckwheat|kuttu|sorghum|multigrain/i;
 const PULSE_FLOUR = /besan|gram flour|chana flour|sattu/i;
 const DRIED_FRUIT = /raisin|kishmish|dates?\b|khajur|fig|anjeer|apricot|prune|cranberr|berr(y|ies)/i;
+/** Hydrogenated and blended fats: industrial trans fat, ultra-processed (never "natural" ghee). */
+const HYDROGENATED_FAT = /vanaspati|dalda|vegetable ghee|veg ghee|margarine|hydrogenated|shortening|bakery fat|vanaspathi/i;
+/** Soy, almond, oat... "milk": a processed plant drink, not dairy. */
+const PLANT_MILK = /(soy|soya|almond|oat|rice|coconut|cashew|peanut|plant)\s*(based\s*)?milk/i;
 const PLAIN_DAIRY_EXCEPTIONS = /flavou?r|fruit|strawberry|mango|sweet|mishti|chocolate|shake|lassi/i;
 const VEGETABLE_JUICE =
   /beet|carrot|cucumber|lauki|bottle ?gourd|ash ?gourd|petha|aloe|wheat ?grass|spinach|palak|karela|bitter ?gourd|tomato|celery|kale|amla|gooseberry|ginger|mint|pudina|coriander|curry leaf|moringa|drumstick/;
@@ -93,11 +99,15 @@ export function hint(category: string | null, subCategory: string | null, produc
     case 'oils':
     case 'ghee':
     case 'butter':
-      return only('OIL_FAT');
+      // Ghee, butter and pressed oils are processed culinary ingredients (NOVA 2):
+      // their trans fat is natural milk fat, not vanaspati.
+      if (HYDROGENATED_FAT.test(name)) return only('OIL_FAT');
+      return { ...only('OIL_FAT'), nova: 2 };
     case 'milk':
     case 'curd':
     case 'yogurt':
     case 'butter milk':
+      if (PLANT_MILK.test(name)) return only('BEVERAGE');
       return PLAIN_DAIRY_EXCEPTIONS.test(name) ? only('DAIRY') : whole('DAIRY');
     case 'paneer':
     case 'cheese':
@@ -133,8 +143,12 @@ export function withProductForm(h: Hint, profile: Record<string, any> | null): H
 export function hintDefaults(h: Hint, profile: Record<string, any>): Record<string, unknown> {
   const defaults: Record<string, unknown> = {};
   if (!profile.foodCategory && h.foodCategory) defaults.foodCategory = h.foodCategory;
+  // Loose or freshly prepared, as the store category says (a barcode means packaged).
+  if (!profile.productForm && h.form) defaults.productForm = h.form;
   const ingredients = profile.ingredients ?? null;
-  if ((profile.novaGroup ?? null) === null && h.wholeFood && (ingredients === null || String(ingredients).trim() === '')) defaults.novaGroup = 1;
+  const noIngredients = ingredients === null || String(ingredients).trim() === '';
+  if ((profile.novaGroup ?? null) === null && h.wholeFood && noIngredients) defaults.novaGroup = 1;
+  else if ((profile.novaGroup ?? null) === null && h.nova && noIngredients) defaults.novaGroup = h.nova;
   return defaults;
 }
 

@@ -50,6 +50,8 @@ export function healthInput(profile: Profile): HealthScore.HealthInput {
     pdcaas: profile.pdcaas ?? null,
     servingGrams: profile.servingGrams ?? null,
     foodCategory: profile.foodCategory ?? null,
+    // Packaged, loose or freshly prepared: FSSAI's HFSS rule is for packaged food.
+    productForm: profile.productForm ?? null,
     provenance: { source: profile.source ?? null, verified: isVerifiedProfile(profile), needsReview: profile.needsReview ?? undefined },
   };
 }

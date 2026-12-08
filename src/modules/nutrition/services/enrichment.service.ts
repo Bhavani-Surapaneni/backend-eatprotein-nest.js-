@@ -8,12 +8,13 @@ import { mapFatSecret, mapOpenFoodFacts, mapUsda, parseRecipe, RecipeError, sumR
 import { FoodDataClients } from '../sources/food-data.clients';
 import { checkIdentity, COMPARED_FIELDS, deriveValues, flatten, LabelValues, mergedFields, mergeSources, NAME_SEARCH_ORDER, SourceInput } from '../sources/identity-merge';
 import * as Matching from '../sources/matching';
+import { Dish, DISH_SOURCE, Ifct, IFCT_SOURCE, IfctFood, IndianDishes } from '../sources/indian-sources';
 import { CatalogService, healthOf } from './catalog.service';
 import { WorklistService } from './admin.services';
 import { CombosService, NutritionService, ScoreHistoryService } from './products.services';
 import { CLEARED_REVIEW, Profile, ProfilesRepo, ShopRepo, SourceLinksRepo, SourceRecord } from './repositories';
 
-const SOURCE_LABELS: Record<string, string> = { OPEN_FOOD_FACTS: 'Open Food Facts', USDA: 'USDA', FATSECRET: 'FatSecret' };
+const SOURCE_LABELS: Record<string, string> = { INDIAN_RECIPE: 'Indian recipe (IFCT 2017)', ICMR_NIN: 'ICMR-NIN (IFCT 2017)', OPEN_FOOD_FACTS: 'Open Food Facts', USDA: 'USDA', FATSECRET: 'FatSecret' };
 const STEP_NAMES: Record<string, string> = { ...SOURCE_LABELS, BARCODE: 'Barcode' };
 const FATSECRET_DETAILS = 3;
 const SHOWN_PER_SOURCE = 2;
@@ -23,8 +24,8 @@ const BARCODE_CACHE_SECONDS = 30 * 24 * 3600;
 const RESTAURANT = /restaurant|biryani|curry|meal|thali|tiffin|dish|cafe/i;
 const SYSTEM_USER = 'auto-fill';
 const MANUAL_ENTRY =
-  'Not found as this exact food in USDA, Open Food Facts or FatSecret: enter the values by hand ' +
-  '(from the pack label, a lab report or ICMR-NIN food composition tables)';
+  'Not found as this exact food in the Indian recipes, IFCT 2017, USDA, Open Food Facts or FatSecret: enter the values by hand ' +
+  '(from the pack label or a lab report)';
 const NOT_GAPS = ['servingGrams', 'ingredients', 'novaGroup', 'nutriScoreDeclared', 'proteinSource', 'foodCategory'];
 
 type Identity = { ok: boolean; reasons: string[] };
@@ -39,7 +40,7 @@ export type Candidate = Record<string, any> & {
   values: LabelValues;
   identity: Identity;
 };
-type Hit = { kind: 'usda' | 'off' | 'fatsecret'; raw: Record<string, any>; mapped: Record<string, any> };
+type Hit = { kind: 'usda' | 'off' | 'fatsecret' | 'ifct' | 'recipe'; raw: Record<string, any>; mapped: Record<string, any> };
 type Scored = { hit: Hit; confidence: number; identity: Identity };
 type Step = { source: string; outcome: string; detail: string };
 
@@ -88,7 +89,11 @@ export function describeSteps(steps: Step[]): string {
     .join(' -> ');
 }
 
-export function sourceBonus(kind: string, countries: string[] | null, isDish: boolean, branded = false, isFresh = false): number {
+export function sourceBonus(kind: string, countries: string[] | null, isDish: boolean, branded = false, isFresh = false, packaged = false): number {
+  // A standard recipe is the dish itself; a pack has its own label.
+  if (kind === 'recipe') return packaged ? -0.2 : isDish ? 0.08 : 0.03;
+  // IFCT measured the Indian raw food: best for loose food, never a dish, a suggestion for a pack.
+  if (kind === 'ifct') return isDish ? -0.2 : packaged ? -0.15 : isFresh ? 0.08 : 0.04;
   if (kind === 'usda') return isDish || isFresh ? 0.05 : 0;
   if (kind === 'fatsecret') return branded ? -0.1 : isFresh ? 0.02 : 0;
   const indian = (countries ?? []).includes('en:india');
@@ -145,7 +150,7 @@ function identityOf(hit: Hit) {
   const label = hit.mapped.values.label;
   return {
     name: hit.mapped.name ?? '',
-    brand: hit.kind === 'usda' ? null : hit.mapped.values.brandName,
+    brand: hit.kind === 'usda' || hit.kind === 'ifct' || hit.kind === 'recipe' ? null : hit.mapped.values.brandName,
     branded: hit.kind === 'off' || (hit.kind === 'fatsecret' && (hit.raw.food_type ?? null) === 'Brand'),
     ingredients: label.ingredients,
     additives: label.additives,
@@ -177,7 +182,9 @@ function toCandidate(record: SourceRecord, confidence: number, byBarcode: boolea
   if (values.label.saturatedFat === null) missing.push('saturatedFat');
   if (values.label.sodium === null) missing.push('sodium');
   const url =
-    record.source === 'USDA'
+    record.source === IFCT_SOURCE || record.source === DISH_SOURCE
+      ? null
+      : record.source === 'USDA'
       ? `https://fdc.nal.usda.gov/food-details/${record.externalId}/nutrients`
       : record.source === 'FATSECRET'
         ? (record.payload?.food_url ?? null)
@@ -425,6 +432,15 @@ export class EnrichmentService {
   private async search(source: string, product: IdentityProduct, warnings: string[]): Promise<Hit[]> {
     try {
       switch (source) {
+        case 'INDIAN_RECIPE':
+          // Scored and checked against the name or alias that matched ("kodi biryani").
+          return IndianDishes.search(Matching.cleanName(product.name)).map((d) => ({
+            kind: 'recipe' as const, raw: d, mapped: { ...IndianDishes.map(d), name: d.matchName },
+          }));
+        case 'ICMR_NIN':
+          return Ifct.search(Matching.cleanName(product.name)).map((f) => ({
+            kind: 'ifct' as const, raw: f, mapped: { ...Ifct.map(f), name: f.matchName },
+          }));
         case 'USDA':
           return (await this.clients.usdaSearch(Matching.searchQuery(product.name))).map((f) => ({ kind: 'usda' as const, raw: f, mapped: mapUsda(f) }));
         case 'OPEN_FOOD_FACTS':
@@ -441,14 +457,17 @@ export class EnrichmentService {
   }
 
   private score(hit: Hit, product: IdentityProduct): Scored {
-    const brand = hit.kind === 'usda' ? null : hit.mapped.values.brandName;
+    const brand = hit.kind === 'usda' || hit.kind === 'ifct' || hit.kind === 'recipe' ? null : hit.mapped.values.brandName;
     const fresh = product.form === 'LOOSE' || product.form === 'FRESH_PREPARED';
     const name: string = hit.mapped.name ?? '';
-    const base = Matching.score(product.name, name, brand);
+    // "SP Chicken Biryani" is scored as "chicken biryani" against a recipe.
+    const base = Matching.score(hit.kind === 'recipe' ? IndianDishes.dishWords(product.name) : product.name, name, brand);
     const bonus =
       Matching.preparationBonus(name, product.isDish) +
-      sourceBonus(hit.kind, hit.kind === 'off' ? (hit.raw.countries_tags ?? null) : null, product.isDish, !!brand, fresh);
-    return { hit, confidence: Math.min(0.99, Math.max(0, base + bonus)), identity: checkIdentity(product, identityOf(hit)) };
+      sourceBonus(hit.kind, hit.kind === 'off' ? (hit.raw.countries_tags ?? null) : null, product.isDish, !!brand, fresh, product.form === 'PACKAGED');
+    // A recipe must be this dish, word for word ("paneer butter masala dosa" is not the curry).
+    const identity = hit.kind === 'recipe' ? IndianDishes.sameDish(product.name, name) : checkIdentity(product, identityOf(hit));
+    return { hit, confidence: Math.min(0.99, Math.max(0, base + bonus)), identity };
   }
 
   private store(hit: Hit, confidence: number, identity: Identity): Promise<Candidate> {
@@ -457,6 +476,10 @@ export class EnrichmentService {
         return this.storeOff(hit.raw, confidence, false, identity);
       case 'usda':
         return this.storeUsda(hit.raw, confidence, identity);
+      case 'ifct':
+        return this.storeIfct(hit.raw as IfctFood, confidence, identity);
+      case 'recipe':
+        return this.storeRecipe(hit.raw as Dish, confidence, identity);
       default:
         return this.storeFatSecret(hit.raw, confidence, identity);
     }
@@ -745,6 +768,36 @@ export class EnrichmentService {
     return { ...toCandidate(record, confidence, byBarcode, identity), imageUrl: mapped.imageUrl };
   }
 
+  private async storeRecipe(dish: Dish, confidence: number, identity: Identity): Promise<Candidate> {
+    const mapped = IndianDishes.map(dish);
+    const record = await this.sourceLinks.upsertRecord({
+      source: DISH_SOURCE,
+      externalId: mapped.externalId,
+      name: dish.name,
+      brand: null,
+      dataType: mapped.dataType,
+      // The recipe itself, so the calculated values can be audited.
+      payload: IndianDishes.payload(dish),
+      values: mapped.values,
+    });
+    return toCandidate(record, confidence, false, identity);
+  }
+
+  private async storeIfct(food: IfctFood & { matchName?: string }, confidence: number, identity: Identity): Promise<Candidate> {
+    const { matchName: _match, ...plain } = food;
+    const mapped = Ifct.map(plain);
+    const record = await this.sourceLinks.upsertRecord({
+      source: IFCT_SOURCE,
+      externalId: mapped.externalId,
+      name: Ifct.displayName(plain),
+      brand: null,
+      dataType: mapped.dataType,
+      payload: plain,
+      values: mapped.values,
+    });
+    return toCandidate(record, confidence, false, identity);
+  }
+
   private async storeUsda(food: Record<string, any>, confidence: number, identity: Identity): Promise<Candidate> {
     const mapped = mapUsda(food);
     const record = await this.sourceLinks.upsertRecord({
@@ -836,7 +889,15 @@ export class EnrichmentService {
       nutriScoreDeclared: v.label.nutriScoreDeclared,
       isBeverage: h.isBeverage || !!v.label.isBeverage,
       proteinSource: v.label.proteinSource ?? existing?.proteinSource ?? null,
-      foodCategory: keptCategory(existing?.foodCategory ?? null, h) ?? h.foodCategory ?? v.label.foodCategory ?? null,
+      // An admin's choice, then a matched recipe's own dish category, then the store category, then the source.
+      foodCategory:
+        keptCategory(existing?.foodCategory ?? null, h) ??
+        (core.source === DISH_SOURCE ? v.label.foodCategory : null) ??
+        h.foodCategory ??
+        v.label.foodCategory ??
+        null,
+      // Loose, freshly prepared or packaged: an admin's choice, else the store category (a barcode means packaged).
+      productForm: existing?.productForm || (v.barcode ? 'PACKAGED' : h.form),
       barcode: v.barcode ?? existing?.barcode ?? null,
       brandName: v.brandName ?? existing?.brandName ?? null,
       source: core.source,

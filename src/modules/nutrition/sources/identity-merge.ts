@@ -6,7 +6,7 @@ import { tokens } from './matching';
 
 /* ───────────── Identity (Sources/Identity.php) ───────────── */
 
-export const NAME_SEARCH_ORDER = ['USDA', 'OPEN_FOOD_FACTS', 'FATSECRET'];
+export const NAME_SEARCH_ORDER = ['INDIAN_RECIPE', 'ICMR_NIN', 'USDA', 'OPEN_FOOD_FACTS', 'FATSECRET'];
 
 export const RULES = [
   'Every food word of the product is in the entry (brand and pack words are not required)',
@@ -184,6 +184,8 @@ export const SOURCE_PRIORITY = [
   'OPEN_FOOD_FACTS:BARCODE',
   'ICMR_NIN',
   'MANUAL',
+  // Calculated from IFCT 2017 ingredients; a restaurant's own recipe can differ.
+  'INDIAN_RECIPE',
   'USDA',
   'OPEN_FOOD_FACTS',
   'FATSECRET',

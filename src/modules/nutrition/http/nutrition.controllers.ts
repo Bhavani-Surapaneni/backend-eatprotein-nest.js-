@@ -175,6 +175,13 @@ export class NutritionProductsController {
   protein(@Legacy() req: LegacyRequest) {
     return handle(async () => {
       const q = query(req);
+      // A guest (no login token, no userId) has no saved people yet: an empty list, not an error.
+      const guest = req.header('Authorization').trim() === '' && (q.userId === undefined || q.userId === null || String(q.userId).trim() === '');
+      if (guest) {
+        delete q.userId;
+        Dto.dayQuery(q);
+        return [];
+      }
       const userId = await this.http.customerId(req, q.userId ?? null);
       delete q.userId;
       return this.people.people(userId, Dto.dayQuery(q));

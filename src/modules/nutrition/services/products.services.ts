@@ -666,9 +666,19 @@ export class NutritionService {
     };
   }
 
-  /** Grade a label without saving it (admin form preview). */
-  previewScore(dto: Record<string, any>) {
-    const l = dto.label ?? {};
+  /**
+   * Grade a label without saving it (admin form preview). Fields left on "auto" get the
+   * same store-category defaults a save applies, so the preview is the grade customers see.
+   */
+  async previewScore(dto: Record<string, any>) {
+    let l = dto.label ?? {};
+    const product = dto.product ?? null;
+    if (product && String(product.name ?? '').trim() !== '') {
+      const subCategory = await this.shop.subCategory(product.categoryId ? (product.subCategoryId ?? null) : (product.subCategoryId ?? null));
+      const categoryName = await this.shop.categoryName(product.categoryId ?? null);
+      const h = withProductForm(hint(categoryName, subCategory?.name ?? null, product.name), { productForm: l.productForm ?? null, barcode: dto.barcode ?? null });
+      l = { ...l, ...hintDefaults(h, { foodCategory: l.foodCategory ?? null, novaGroup: l.novaGroup ?? null, ingredients: l.ingredients ?? null, productForm: l.productForm ?? null }) };
+    }
     const facts = ingredientFacts(l, null);
     return healthOf({
       basisGrams: dto.basisGrams ?? 100,
@@ -695,6 +705,7 @@ export class NutritionService {
       proteinSource: l.proteinSource ?? null,
       pdcaas: l.pdcaas ?? null,
       foodCategory: l.foodCategory ?? null,
+      productForm: l.productForm ?? null,
       source: dto.source ?? null,
       isVerified: dto.isVerified ?? null,
     } as any);

@@ -17,8 +17,8 @@ import { ACTIVITY_FACTOR, DIETS, GENDERS } from '../engine/targets-diet-portion'
  * as the original NestJS DTOs were: each reader returns the cleaned values or
  * throws a 400 listing every problem.
  */
-export const SOURCES = ['LEGACY_IMPORT', 'MANUAL', 'LAB_TESTED', 'PRODUCT_LABEL', 'OPEN_FOOD_FACTS', 'USDA', 'ICMR_NIN', 'FATSECRET', 'COMBO_CONTENTS'];
-export const ADMIN_SOURCES = ['MANUAL', 'LAB_TESTED', 'PRODUCT_LABEL', 'OPEN_FOOD_FACTS', 'USDA', 'ICMR_NIN', 'FATSECRET'];
+export const SOURCES = ['LEGACY_IMPORT', 'MANUAL', 'LAB_TESTED', 'PRODUCT_LABEL', 'OPEN_FOOD_FACTS', 'USDA', 'ICMR_NIN', 'INDIAN_RECIPE', 'FATSECRET', 'COMBO_CONTENTS'];
+export const ADMIN_SOURCES = ['MANUAL', 'LAB_TESTED', 'PRODUCT_LABEL', 'OPEN_FOOD_FACTS', 'USDA', 'ICMR_NIN', 'INDIAN_RECIPE', 'FATSECRET'];
 export const FOOD_SORTS = ['protein_score', 'eatprotein_score', 'protein', 'protein_density', 'calories_asc', 'calories_desc'];
 export const GOALS = ['WEIGHT_LOSS', 'MAINTENANCE', 'MUSCLE_GAIN'];
 export const WORKLIST_STATUSES = ['NO_DATA', 'SUSPECT', 'CONFLICT', 'UNRATED', 'REVIEW', 'RATED'];
@@ -28,7 +28,7 @@ export const REVIEW_SOURCE_GROUPS: Record<string, string[]> = {
   USDA: ['USDA'],
   FATSECRET: ['FATSECRET'],
   FSSAI: ['PRODUCT_LABEL', 'OPEN_FOOD_FACTS'],
-  EATPROTEIN: ['MANUAL', 'LAB_TESTED', 'LEGACY_IMPORT', 'ICMR_NIN', 'COMBO_CONTENTS'],
+  EATPROTEIN: ['MANUAL', 'LAB_TESTED', 'LEGACY_IMPORT', 'ICMR_NIN', 'INDIAN_RECIPE', 'COMBO_CONTENTS'],
 };
 export const SHOP_FILTERS = ['ALL', 'HIGH_PROTEIN', 'LOW_GI', 'ORGANIC', 'GLUTEN_FREE'];
 export const SHOP_SORTS = ['relevance', 'price_asc', 'price_desc', 'protein', 'eatprotein_score'];
@@ -174,6 +174,9 @@ export function scorePreview(raw: unknown): Body {
   const l = labelWithLimits(input, body);
   if (l !== null) out.label = l;
   if (input.has('source')) out.source = input.oneOf('source', SOURCES);
+  // The product being edited: its store category fills fields left on "auto", as a save does.
+  if (input.has('product')) out.product = input.object('product', productBasics);
+  if (input.has('barcode')) out.barcode = input.string('barcode', { max: 32 });
   input.done();
   return out;
 }

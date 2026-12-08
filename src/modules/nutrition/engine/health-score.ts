@@ -11,8 +11,12 @@ import * as WhoSearo from './who-searo';
  * for one product plus everything the product screen shows next to it. Every
  * point added or removed is returned with its reason.
  */
-export const SCORE_VERSION = 'EP-NUT-2.0';
-export const NEXT_SCORE_VERSION = 'EP-NUT-2.1';
+/**
+ * EP-NUT-3.0: Indian standards decide the verdict (FSSAI HFSS for packaged food,
+ * WHO SEARO, ICMR-NIN cooking fats, refined grains, freshly cooked dishes).
+ */
+export const SCORE_VERSION = 'EP-NUT-3.0';
+export const NEXT_SCORE_VERSION = 'EP-NUT-3.1';
 
 export const PROTEIN_SOURCES: Record<string, { pdcaas: number | null; complete: boolean | null; limiting?: string }> = {
   DAIRY: { pdcaas: 1, complete: true },
@@ -39,7 +43,7 @@ export const TONE_COLORS: Record<string, string> = {
 
 const VERDICTS: Record<string, { label: string; fallback: string }> = {
   HEALTHY: { label: 'Good choice', fallback: 'a good everyday choice' },
-  MODERATE: { label: 'Moderate choice', fallback: 'best a few times a week' },
+  MODERATE: { label: 'Moderate choice', fallback: 'fine in limited portions' },
   UNHEALTHY: { label: 'Limit', fallback: 'little nutrition for its calories' },
   UNKNOWN: { label: 'Not enough information', fallback: 'some nutrition details are still missing' },
 };
@@ -139,6 +143,40 @@ export const LIMITS = {
   wholeFoodFloor: 65,
   whoOneExceededMaxScore: 64,
   whoManyExceededMaxScore: 49,
+  // FSSAI HFSS: one criterion met is "Moderate" at best, two or more "Limit".
+  hfssOneMaxScore: 64,
+  hfssManyMaxScore: 49,
+  // Within every ICMR-NIN, WHO and FSSAI limit: never "Limit", whatever the points.
+  withinLimitsFloor: 50,
+};
+
+/** FSSAI HFSS for processed packaged food: energy from sugar > 10%, from saturated fat > 10%, sodium > 1 mg/kcal. */
+export const FSSAI_HFSS = { sugarEnergyPct: 10, saturatedFatEnergyPct: 10, sodiumMgPerKcal: 1 };
+/** Milk fat in dairy (ICMR-NIN daily food groups); fat quality in nuts, seeds and oils. */
+const HFSS_NO_SATFAT = ['DAIRY', 'NUT_SEED', 'OIL_FAT'];
+/** Lactose and fruit sugar are intrinsic: only added sugar counts. */
+const HFSS_ADDED_SUGAR_ONLY = ['DAIRY', 'FRUIT', 'VEGETABLE'];
+/** Caps at or under this mean a limit was crossed (Moderate or Limit). */
+const LIMIT_CAP = 64;
+/** Freshly cooked dishes are not NOVA "processed food"; their food groups count fully. */
+export const FRESH_DISH_PROCESSING_POINTS = 8;
+/** WHO SEARO ready-meal limits mean "Moderate" for a fresh dish, "Limit" at this many times the limit. */
+export const FRESH_DISH_WHO_LIMIT_FACTOR = 2;
+/** An unprocessed plant food cannot have more than this per 100 g (fried or salted otherwise). */
+const WHOLE_PLANT_MAX = { saturatedFat: 5, sodium: 400 };
+const WHOLE_PLANT_CATEGORIES = ['FRUIT', 'VEGETABLE', 'LEGUME', 'WHOLE_GRAIN', 'REFINED_GRAIN'];
+
+/**
+ * Cooking fats the Indian way (ICMR-NIN 2024): 20-30 g visible fat a day from a mix
+ * of oils; go easy on ghee, butter, coconut oil; avoid vanaspati.
+ */
+export const COOKING_FAT = {
+  unsaturatedMaxSatPct: 25,
+  unsaturatedFloor: 65,
+  saturatedFloor: 50,
+  advice: 'Use in small amounts: ICMR-NIN advises 20–30 g of oil, ghee and butter a day in all',
+  saturatedNote: 'Mostly saturated fat (ICMR-NIN advises going easy on ghee, butter and coconut oil)',
+  industrialNote: 'Hydrogenated fat such as vanaspati (ICMR-NIN advises avoiding it)',
 };
 
 const DAIRY_FAT = /\bghee\b|clarified butter|(?<!peanut |cocoa |nut |seed )\bbutter\b|\bcream\b|milk ?fat|\bmalai\b/i;
@@ -157,9 +195,11 @@ function isCheese(category: string | null, p: Macros, ingredients: string | null
 }
 
 /** Trans fat from milk or ruminant fat is natural; only industrial trans fat is capped. */
-export function hasNaturalTransFat(category: string | null, ingredients: string | null | undefined): boolean {
+export function hasNaturalTransFat(category: string | null, ingredients: string | null | undefined, nova: number | null = null): boolean {
   const text = ingredients ?? '';
   if (INDUSTRIAL_FAT.test(text)) return false;
+  // Ghee or butter sold loose with no ingredient list: a NOVA 1-2 fat was not hydrogenated.
+  if (category === 'OIL_FAT' && !hasText(ingredients) && (nova === 1 || nova === 2)) return true;
   if (category === 'DAIRY') return true;
   if (category === 'MEAT' || category === 'PROCESSED_MEAT') return RUMINANT_MEAT.test(text);
   return category === 'OIL_FAT' && DAIRY_FAT.test(text);
@@ -177,12 +217,46 @@ function level(value: number | null, range: readonly number[]): string {
 }
 
 /** "Limit: high in sugar and ultra-processed food." */
-function conclude(verdict: string, highlights: string[], concerns: string[]) {
+function conclude(verdict: string, highlights: string[], concerns: string[], modest: string[] = []) {
   const { label, fallback } = VERDICTS[verdict];
-  const reasons = verdict === 'UNKNOWN' ? [] : (verdict === 'HEALTHY' ? highlights : concerns).slice(0, 3);
+  // Not Good but nothing over a limit: say what holds it back instead of a generic line.
+  const against = concerns.length ? concerns : modest;
+  const reasons = verdict === 'UNKNOWN' ? [] : (verdict === 'HEALTHY' ? highlights : against).slice(0, 3);
   const because = reasons.length ? listJoin(reasons.map(lowerFirst)) : fallback;
   const watch = verdict === 'HEALTHY' && concerns.length ? ` Watch: ${listJoin(concerns.slice(0, 2).map(lowerFirst))}.` : '';
   return { code: verdict, label, summary: `${label}: ${because}.${watch}` };
+}
+
+/** FSSAI HFSS criteria met, for processed packaged food. */
+export function fssaiHfss(
+  p: Macros, saturatedFat: number | null, addedSugar: number | null, sodium: number | null,
+  category: string | null, nova: number | null, productForm: string | null = null,
+): { applies: boolean; isHfss: boolean; over: string[] } {
+  const kcal = p.calories ?? 0;
+  // FSSAI's HFSS definition is for pre-packaged food; fresh dishes and loose food are judged by WHO and ICMR-NIN.
+  const fresh = productForm === 'FRESH_PREPARED' || productForm === 'LOOSE';
+  if (nova === 1 || kcal <= 0 || fresh) return { applies: false, isHfss: false, over: [] };
+  const over: string[] = [];
+  const sugar = category && HFSS_ADDED_SUGAR_ONLY.includes(category) ? addedSugar : p.sugar ?? addedSugar;
+  if (sugar !== null && sugar !== undefined && (sugar * 400) / kcal > FSSAI_HFSS.sugarEnergyPct) over.push(`sugar ${Math.round((sugar * 400) / kcal)}% of energy`);
+  if (saturatedFat !== null && !(category && HFSS_NO_SATFAT.includes(category)) && (saturatedFat * 900) / kcal > FSSAI_HFSS.saturatedFatEnergyPct) {
+    over.push(`saturated fat ${Math.round((saturatedFat * 900) / kcal)}% of energy`);
+  }
+  if (sodium !== null && sodium / kcal > FSSAI_HFSS.sodiumMgPerKcal) over.push(`sodium ${Math.round((sodium / kcal) * 10) / 10} mg per kcal`);
+  return { applies: true, isHfss: over.length > 0, over };
+}
+
+/** Why a food within every limit is still only Moderate or less. */
+function modestReasons(nova: number | null, isProteinSource: boolean, fiber: number, freshDish = false, salt: number | null = null, servingGrams: number | null = null): string[] {
+  const reasons: string[] = [];
+  // ICMR-NIN: under 5 g salt a day; 1 g per 100 g or more adds up fast.
+  if (salt !== null && salt >= 1) {
+    reasons.push(`Salty: ${Math.round(salt * 10) / 10} g salt per 100 g${servingGrams ? `, ${Math.round((salt * servingGrams) / 10) / 10} g per serving` : ''} (ICMR-NIN advises under 5 g a day)`);
+  }
+  if (nova === 4) reasons.push('Ultra-processed food');
+  else if (nova === 3 && !freshDish) reasons.push('Processed food');
+  if (!isProteinSource && fiber < 3) reasons.push('Little protein or fibre');
+  return reasons;
 }
 
 const isNova = (v: unknown): v is 1 | 2 | 3 | 4 => v === 1 || v === 2 || v === 3 || v === 4;
@@ -208,6 +282,8 @@ export interface HealthInput {
   pdcaas?: number | null;
   servingGrams?: number | null;
   foodCategory?: string | null;
+  /** LOOSE, FRESH_PREPARED or PACKAGED: FSSAI's HFSS rule is for packaged food. */
+  productForm?: string | null;
   provenance?: { source?: string | null; verified?: boolean; needsReview?: boolean } | null;
 }
 
@@ -231,7 +307,7 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
   const sodium = input.sodium ?? null;
   const proteinSourceType = input.proteinSource ?? null;
   const servingGrams = input.servingGrams ?? null;
-  const inputNova = input.novaGroup ?? null;
+  let inputNova = input.novaGroup ?? null;
 
   // ---- Ingredients: additives, allergens, processing ----
   const additives = inputAdditives.map(Additives.describe);
@@ -243,6 +319,10 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
     }
   }
   const ingredientsKnown = hasText(ingredientsText);
+  // "Unprocessed" must fit the values: a plant food this fatty or salty was fried or salted.
+  const notWhole =
+    inputNova === 1 && WHOLE_PLANT_CATEGORIES.includes(input.foodCategory ?? '') && ((saturatedFat ?? 0) > WHOLE_PLANT_MAX.saturatedFat || (sodium ?? 0) > WHOLE_PLANT_MAX.sodium);
+  if (notWhole) inputNova = null;
   const wholeFood = !ingredientsKnown && inputNova === 1;
   const additiveStatus = worstConcern ? `${worstConcern}_CONCERN` : ingredientsKnown || wholeFood ? 'NONE' : 'UNKNOWN';
   const declaredNova = isNova(inputNova) ? inputNova : null;
@@ -291,7 +371,7 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
     : micronutrients.length
       ? 'Some vitamins and minerals, none at 15% RDA'
       : 'No vitamins or minerals entered';
-  if (version === 'EP-NUT-2.1') {
+  if (version === NEXT_SCORE_VERSION) {
     const max = microComplete ? MDS_POINTS.max : MDS_POINTS.partialMax;
     add(
       'MICRONUTRIENTS',
@@ -309,15 +389,18 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
     }
     add('MICRONUTRIENTS', WEIGHTS.micronutrients * clamp01(microPct / FULL_MICRO_PCT), microReason);
   }
+  // Freshly cooked (restaurant, home food) from whole ingredients, no worrying additives.
+  const freshDish =
+    input.productForm === 'FRESH_PREPARED' && !juice && (novaGroup === null || novaGroup === 3) && worstConcern !== 'HIGH' && worstConcern !== 'MODERATE';
   add(
     'PROCESSING',
-    novaGroup ? NOVA_POINTS[novaGroup] : UNKNOWN_NOVA_POINTS,
-    novaGroup ? `NOVA ${novaGroup}: ${Additives.NOVA_LABELS[novaGroup]}` : 'Processing level unknown',
+    freshDish ? FRESH_DISH_PROCESSING_POINTS : novaGroup ? NOVA_POINTS[novaGroup] : UNKNOWN_NOVA_POINTS,
+    freshDish ? 'Freshly cooked from whole ingredients' : novaGroup ? `NOVA ${novaGroup}: ${Additives.NOVA_LABELS[novaGroup]}` : 'Processing level unknown',
   );
   if (category) {
     add(
       'FOOD_GROUP',
-      FoodCategory.foodGroupPoints(category, novaGroup) * (juice ? JUICE_GROUP_FACTOR : 1),
+      FoodCategory.foodGroupPoints(category, freshDish ? 1 : novaGroup) * (juice ? JUICE_GROUP_FACTOR : 1),
       juice
         ? `${categoryName} juice: counts towards ${(categoryName as string).toLowerCase()}s, less than the whole food (ICMR-NIN, WHO)`
         : rule!.foodGroup
@@ -365,7 +448,9 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
 
   // ---- Caps ----
   const caps: Array<Record<string, any>> = [];
-  const naturalTransFat = hasNaturalTransFat(category, ingredientsText);
+  const naturalTransFat =
+    hasNaturalTransFat(category, ingredientsText, novaGroup) ||
+    (freshDish && !INDUSTRIAL_FAT.test(ingredientsText ?? '') && (DAIRY_FAT.test(ingredientsText ?? '') || /\bpaneer\b|\bmilk\b|\bcurd\b|\bkhoa\b/i.test(ingredientsText ?? '') || RUMINANT_MEAT.test(ingredientsText ?? '')));
   const industrialTransFat = !naturalTransFat && (transFat ?? 0) > LIMITS.transFatLimit;
   if (industrialTransFat) caps.push({ code: 'TRANS_FAT', maxScore: LIMITS.transFatMaxScore, reason: `${transFat} g trans fat per ${unit}` });
   if (worstConcern === 'HIGH') caps.push({ code: 'HIGH_CONCERN_ADDITIVE', maxScore: LIMITS.highConcernAdditiveMaxScore, reason: 'Contains a high-concern additive' });
@@ -387,11 +472,13 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
       servingGrams,
     },
     category,
-    { isBeverage: beverage, nova: novaGroup, proteinSource: proteinSourceType },
+    // Freshly cooked meat or fish (tandoori, fry) is not processed (cured, smoked) meat.
+    { isBeverage: beverage, nova: freshDish && (category === 'MEAT' || category === 'FISH') ? 1 : novaGroup, proteinSource: proteinSourceType },
   );
   const whoExceeded = who.checks.filter((c) => c.exceeds === true);
   if (who.status === 'FAIL') {
-    const many = whoExceeded.length >= 2 || who.exclusions.length > 0;
+    let many = whoExceeded.length >= 2 || who.exclusions.length > 0;
+    if (freshDish) many = whoExceeded.some((c) => (c.value as number) >= FRESH_DISH_WHO_LIMIT_FACTOR * c.limit);
     caps.push({
       code: 'WHO_SEARO',
       maxScore: many ? LIMITS.whoManyExceededMaxScore : LIMITS.whoOneExceededMaxScore,
@@ -399,11 +486,23 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
     });
   }
 
+  // ---- FSSAI HFSS (packaged food) ----
+  const hfss = fssaiHfss(p, saturatedFat, addedSugar, sodium, category, novaGroup, input.productForm ?? null);
+  if (hfss.isHfss) {
+    caps.push({
+      code: 'FSSAI_HFSS',
+      maxScore: hfss.over.length >= 2 ? LIMITS.hfssManyMaxScore : LIMITS.hfssOneMaxScore,
+      reason: `High in fat, sugar or salt by FSSAI (HFSS): ${listJoin(hfss.over)}`,
+    });
+  }
+
   const unknownFacts: string[] = [];
   if (p.sugar === null) unknownFacts.push('sugar');
   if (saturatedFat === null) unknownFacts.push('saturatedFat');
   if (sodium === null) unknownFacts.push('sodium');
-  const naturallyLow = novaGroup === 1 ? (rule?.naturallyLow ?? []).filter((f) => !(juice && f === 'sugar')) : [];
+  let naturallyLow: string[] = novaGroup === 1 ? (rule?.naturallyLow ?? []).filter((f) => !(juice && f === 'sugar')) : [];
+  // Oil and ghee have no sugar, and no sodium unless salted (the label says so).
+  if (category === 'OIL_FAT' && novaGroup !== 4) naturallyLow = [...new Set([...naturallyLow, 'sugar', 'sodium'])];
   const notMeasured = unknownFacts.filter((f) => naturallyLow.includes(f));
   const missingFacts = unknownFacts.filter((f) => !naturallyLow.includes(f));
   const rated = missingFacts.length === 0;
@@ -415,7 +514,7 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
   for (const i of penalties) penaltySum += i.points;
   const raw = WEIGHTS.base + positiveSum - penaltySum;
 
-  const floor =
+  let floor: { code: string; minScore: number; reason: string } | null =
     rated && novaGroup === 1 && !juice && !penalties.length && !caps.length
       ? {
           code: 'WHOLE_FOOD',
@@ -425,6 +524,21 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
       : null;
   let maxScore = 100;
   for (const c of caps) maxScore = Math.min(maxScore, c.maxScore);
+  // Ghee, butter and oils: judged by fat quality and amount (ICMR-NIN); only industrial trans fat makes them "Limit".
+  const cookingFat = category === 'OIL_FAT' && !industrialTransFat;
+  const unsaturatedOil = cookingFat && satFatRatio !== null && satFatRatio <= COOKING_FAT.unsaturatedMaxSatPct;
+  if (!floor && cookingFat && rated && satFatRatio !== null && worstConcern !== 'HIGH') {
+    floor = unsaturatedOil
+      ? { code: 'COOKING_FAT', minScore: COOKING_FAT.unsaturatedFloor, reason: 'Mostly unsaturated cooking oil (ICMR-NIN)' }
+      : { code: 'COOKING_FAT', minScore: COOKING_FAT.saturatedFloor, reason: 'Ghee, butter or coconut oil: fine in small amounts (ICMR-NIN)' };
+  }
+  // "Limit" takes two crossed limits or a hard one; no or one crossed limit is at least "Moderate".
+  const crossed = caps.filter((c) => c.maxScore <= LIMIT_CAP);
+  if (!floor && rated && !crossed.length) {
+    floor = { code: 'WITHIN_LIMITS', minScore: LIMITS.withinLimitsFloor, reason: 'Within ICMR-NIN, WHO and FSSAI limits' };
+  } else if (!floor && rated && crossed.length === 1 && crossed[0].maxScore > LIMITS.whoManyExceededMaxScore) {
+    floor = { code: 'ONE_LIMIT', minScore: LIMITS.withinLimitsFloor, reason: 'One limit crossed: Moderate' };
+  }
   const score = Math.trunc(Math.max(floor?.minScore ?? 0, Math.min(maxScore, Math.round(raw))));
   const gradeInfo = rated ? gradeFor(score) : UNRATED;
   const dataCompleteness = completeness(input, category, inputNova);
@@ -481,22 +595,35 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
   if ((p.fiber ?? 0) >= 6) highlights.push('High in fibre');
   else if ((p.fiber ?? 0) >= 3) highlights.push('Source of fibre');
   if (significant.length) highlights.push(`Source of ${listJoin(significantNames)}`);
-  if (category === 'OIL_FAT' && satFatRatio !== null && satFatRatio <= 20) highlights.push('Mostly unsaturated fat');
+  if (unsaturatedOil) highlights.push('Mostly unsaturated fat');
   if (novaGroup === 1 && !juice && !(category && WHOLE_FOOD_NAMES[category])) highlights.push('Unprocessed or minimally processed');
   if (additiveStatus === 'NONE') highlights.push('No additives');
   for (const [nutrient, name] of Object.entries(LIGHT_NAMES)) {
     const lvl = trafficLights[nutrient].level;
     if (lvl === 'LOW') highlights.push(`Low in ${name}`);
-    if (lvl === 'HIGH') warnings.push(`High in ${name}`);
+    // Every oil is high in fat: for ghee and oils the quality and amount matter instead.
+    if (lvl === 'HIGH' && !(category === 'OIL_FAT' && (nutrient === 'fat' || nutrient === 'saturatedFat'))) warnings.push(`High in ${name}`);
   }
+  if (category === 'OIL_FAT' && industrialTransFat) warnings.push(COOKING_FAT.industrialNote);
+  if (cookingFat && satFatRatio !== null && !unsaturatedOil) warnings.push(COOKING_FAT.saturatedNote);
+  if (cookingFat) warnings.push(COOKING_FAT.advice);
+  if (notWhole) warnings.push('Not an unprocessed food: too much saturated fat or salt (fried or salted)');
   if (industrialTransFat) warnings.push(`Contains trans fat (${transFat} g per ${unit})`);
   if (novaGroup === 4) warnings.push('Ultra-processed food');
-  if (whoExceeded.length) warnings.push(`Above WHO limit for ${listJoin(whoExceeded.map((c) => WhoSearo.NUTRIENT_NAMES[c.nutrient]))}`);
+  if (whoExceeded.length && !cookingFat) warnings.push(`Above WHO limit for ${listJoin(whoExceeded.map((c) => WhoSearo.NUTRIENT_NAMES[c.nutrient]))}`);
+  if (who.status === 'FAIL' && who.exclusions.length) warnings.push(`Not within WHO limits: ${listJoin(who.exclusions.map(lowerFirst))}`);
   if (who.status === 'PASS' && !WHO_CATEGORY_PERMITTED.includes(who.category?.code ?? '')) {
     highlights.push(`Within WHO limits for ${who.category!.name.toLowerCase()}`);
   }
+  if (hfss.isHfss) warnings.push(`High in fat, sugar or salt by FSSAI (${listJoin(hfss.over)})`);
   if (rule?.cap) warnings.push(rule.cap.reason);
+  if (category === 'REFINED_GRAIN') warnings.push('Refined grain (ICMR-NIN advises whole grains and millets)');
   if (concerning.length) warnings.push(`Additives to watch: ${listJoin(concerning.map(additiveName))}`);
+  // Limits set by FSSAI, WHO and ICMR-NIN are the reasons shown first.
+  const standard = (w: string) => /by FSSAI|WHO|ICMR-NIN|trans fat/.test(w);
+  const ordered = [...warnings.filter(standard), ...warnings.filter((w) => !standard(w))];
+  warnings.length = 0;
+  warnings.push(...ordered);
   const concerns = [...warnings];
   const allergens = input.allergens ?? [];
   if (allergens.length) warnings.push(`Contains ${listJoin(allergens.map(lower))}`);
@@ -509,7 +636,7 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
     tone: gradeInfo.tone,
     label: gradeInfo.label,
     advice: gradeInfo.advice,
-    verdict: conclude(gradeInfo.verdict, highlights, concerns),
+    verdict: conclude(gradeInfo.verdict, highlights, concerns, modestReasons(novaGroup, isProteinSource, p.fiber ?? 0, freshDish, salt, servingGrams)),
     ingredients: Additives.describeIngredients(ingredientsText),
     missingFacts,
     ignoredFacts: [],
@@ -519,6 +646,8 @@ export function report(input: HealthInput, version: string = SCORE_VERSION): Rec
     trafficLights,
     nutriScore: nutri,
     who,
+    // FSSAI HFSS check (packaged food); applies false for fresh, loose or unprocessed food.
+    fssaiHfss: hfss,
     nova: novaGroup ? { group: novaGroup, label: Additives.NOVA_LABELS[novaGroup], estimated: declaredNova === null } : null,
     additives: {
       status: additiveStatus,

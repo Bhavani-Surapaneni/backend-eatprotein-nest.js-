@@ -1,0 +1,1438 @@
+[
+    {
+        "name": "egg noodles",
+        "input": {
+            "per100": {
+                "calories": 384,
+                "protein": 14.2,
+                "carbs": 71,
+                "fat": 4.4,
+                "fiber": 3.3,
+                "sugar": 1.8
+            },
+            "saturatedFat": 1.1,
+            "transFat": 0,
+            "sodium": 210,
+            "novaGroup": 3,
+            "proteinSource": "CEREAL",
+            "foodCategory": "REFINED_GRAIN"
+        },
+        "expect": {
+            "eatProteinScore": 50,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: refined grain (ICMR-NIN advises whole grains and millets)."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Refined grain (ICMR-NIN advises whole grains and millets)"
+            ],
+            "highlights": [
+                "High in protein (14.2 g per 100 g)",
+                "Source of fibre",
+                "Low in saturated fat",
+                "Low in sugar",
+                "Within WHO limits for cereals"
+            ]
+        }
+    },
+    {
+        "name": "maida biscuits",
+        "input": {
+            "per100": {
+                "calories": 480,
+                "protein": 7,
+                "carbs": 70,
+                "fat": 20,
+                "fiber": 2,
+                "sugar": 25
+            },
+            "saturatedFat": 10,
+            "transFat": 0.1,
+            "sodium": 400,
+            "addedSugar": 24,
+            "novaGroup": 4,
+            "foodCategory": "BAKERY",
+            "ingredients": "Refined wheat flour (maida), sugar, palm oil, invert syrup, raising agents (503(ii), 500(ii)), salt, emulsifier (322)"
+        },
+        "expect": {
+            "eatProteinScore": 6,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: above WHO limit for total fat, total sugars, sodium and energy, high in fat, sugar or salt by FSSAI (sugar 21% of energy and saturated fat 19% of energy) and high in fat."
+            },
+            "caps": [
+                "ULTRA_PROCESSED",
+                "WHO_SEARO",
+                "FSSAI_HFSS"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": true,
+                "over": [
+                    "sugar 21% of energy",
+                    "saturated fat 19% of energy"
+                ]
+            },
+            "warnings": [
+                "Above WHO limit for total fat, total sugars, sodium and energy",
+                "High in fat, sugar or salt by FSSAI (sugar 21% of energy and saturated fat 19% of energy)",
+                "High in fat",
+                "High in saturated fat",
+                "High in sugar",
+                "Ultra-processed food"
+            ],
+            "highlights": [
+                "No additives"
+            ]
+        }
+    },
+    {
+        "name": "paneer loose",
+        "input": {
+            "per100": {
+                "calories": 258,
+                "protein": 18.9,
+                "carbs": 12.4,
+                "fat": 14.8,
+                "fiber": 0,
+                "sugar": 11.6
+            },
+            "saturatedFat": 8.9,
+            "transFat": 0,
+            "sodium": 18,
+            "novaGroup": 1,
+            "proteinSource": "DAIRY",
+            "foodCategory": "DAIRY"
+        },
+        "expect": {
+            "eatProteinScore": 71,
+            "grade": "GOOD",
+            "verdict": {
+                "code": "HEALTHY",
+                "label": "Good choice",
+                "summary": "Good choice: plain dairy, high in protein (18.9 g per 100 g) and complete protein (all essential amino acids). Watch: high in saturated fat."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "High in saturated fat"
+            ],
+            "highlights": [
+                "Plain dairy",
+                "High in protein (18.9 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "No additives",
+                "Low in salt",
+                "Within WHO limits for cheese and analogues (incl. paneer)"
+            ]
+        }
+    },
+    {
+        "name": "chana dal",
+        "input": {
+            "per100": {
+                "calories": 329,
+                "protein": 21.6,
+                "carbs": 46.7,
+                "fat": 5.3,
+                "fiber": 15.2,
+                "sugar": 1
+            },
+            "saturatedFat": 0.5,
+            "transFat": 0,
+            "sodium": 21,
+            "novaGroup": 1,
+            "proteinSource": "LEGUME",
+            "foodCategory": "LEGUME"
+        },
+        "expect": {
+            "eatProteinScore": 82,
+            "grade": "VERY_GOOD",
+            "verdict": {
+                "code": "HEALTHY",
+                "label": "Good choice",
+                "summary": "Good choice: whole pulse, high in protein (21.6 g per 100 g) and high in fibre."
+            },
+            "caps": [],
+            "floor": "WHOLE_FOOD",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [],
+            "highlights": [
+                "Whole pulse",
+                "High in protein (21.6 g per 100 g)",
+                "High in fibre",
+                "No additives",
+                "Low in saturated fat",
+                "Low in sugar",
+                "Low in salt"
+            ]
+        }
+    },
+    {
+        "name": "white rice",
+        "input": {
+            "per100": {
+                "calories": 356,
+                "protein": 7.9,
+                "carbs": 78,
+                "fat": 0.5,
+                "fiber": 2.8,
+                "sugar": 0.1
+            },
+            "saturatedFat": 0.1,
+            "transFat": 0,
+            "sodium": 5,
+            "novaGroup": 1,
+            "proteinSource": "CEREAL",
+            "foodCategory": "REFINED_GRAIN"
+        },
+        "expect": {
+            "eatProteinScore": 65,
+            "grade": "GOOD",
+            "verdict": {
+                "code": "HEALTHY",
+                "label": "Good choice",
+                "summary": "Good choice: plain grain, no additives and low in fat. Watch: refined grain (ICMR-NIN advises whole grains and millets)."
+            },
+            "caps": [],
+            "floor": "WHOLE_FOOD",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Refined grain (ICMR-NIN advises whole grains and millets)"
+            ],
+            "highlights": [
+                "Plain grain",
+                "No additives",
+                "Low in fat",
+                "Low in saturated fat",
+                "Low in sugar",
+                "Low in salt",
+                "Within WHO limits for cereals"
+            ]
+        }
+    },
+    {
+        "name": "whey sucralose",
+        "input": {
+            "per100": {
+                "calories": 390,
+                "protein": 75,
+                "carbs": 10,
+                "fat": 5,
+                "fiber": 1,
+                "sugar": 4
+            },
+            "saturatedFat": 3,
+            "transFat": 0,
+            "sodium": 250,
+            "novaGroup": 4,
+            "proteinSource": "DAIRY",
+            "foodCategory": "SUPPLEMENT",
+            "ingredients": "Whey protein concentrate, cocoa, emulsifier (322), sucralose (955)",
+            "additives": [
+                "E322",
+                "E955"
+            ]
+        },
+        "expect": {
+            "eatProteinScore": 56,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: ultra-processed food."
+            },
+            "caps": [
+                "ULTRA_PROCESSED"
+            ],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Ultra-processed food"
+            ],
+            "highlights": [
+                "High in protein (75 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "bhujia",
+        "input": {
+            "per100": {
+                "calories": 560,
+                "protein": 14,
+                "carbs": 40,
+                "fat": 38,
+                "fiber": 5,
+                "sugar": 2
+            },
+            "saturatedFat": 16,
+            "transFat": 0.1,
+            "sodium": 900,
+            "novaGroup": 4,
+            "foodCategory": "SNACK",
+            "ingredients": "Gram flour, edible vegetable oil (palmolein), moth bean flour, salt, spices"
+        },
+        "expect": {
+            "eatProteinScore": 22,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: above WHO limit for total fat, sodium and energy, high in fat, sugar or salt by FSSAI (saturated fat 26% of energy and sodium 1.6 mg per kcal) and high in fat."
+            },
+            "caps": [
+                "ULTRA_PROCESSED",
+                "WHO_SEARO",
+                "FSSAI_HFSS"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": true,
+                "over": [
+                    "saturated fat 26% of energy",
+                    "sodium 1.6 mg per kcal"
+                ]
+            },
+            "warnings": [
+                "Above WHO limit for total fat, sodium and energy",
+                "High in fat, sugar or salt by FSSAI (saturated fat 26% of energy and sodium 1.6 mg per kcal)",
+                "High in fat",
+                "High in saturated fat",
+                "High in salt",
+                "Ultra-processed food"
+            ],
+            "highlights": [
+                "Source of fibre",
+                "No additives",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "choco cornflakes",
+        "input": {
+            "per100": {
+                "calories": 385,
+                "protein": 7,
+                "carbs": 85,
+                "fat": 2,
+                "fiber": 3,
+                "sugar": 28
+            },
+            "saturatedFat": 0.8,
+            "transFat": 0,
+            "sodium": 250,
+            "novaGroup": 4,
+            "foodCategory": "BREAKFAST_CEREAL",
+            "ingredients": "Corn grits, sugar, cocoa powder, malt extract, salt"
+        },
+        "expect": {
+            "eatProteinScore": 23,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: above WHO limit for total sugars, high in fat, sugar or salt by FSSAI (sugar 29% of energy) and high in sugar."
+            },
+            "caps": [
+                "ULTRA_PROCESSED",
+                "WHO_SEARO",
+                "FSSAI_HFSS"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": true,
+                "over": [
+                    "sugar 29% of energy"
+                ]
+            },
+            "warnings": [
+                "Above WHO limit for total sugars",
+                "High in fat, sugar or salt by FSSAI (sugar 29% of energy)",
+                "High in sugar",
+                "Ultra-processed food"
+            ],
+            "highlights": [
+                "Source of fibre",
+                "No additives",
+                "Low in fat",
+                "Low in saturated fat"
+            ]
+        }
+    },
+    {
+        "name": "instant noodles packaged",
+        "input": {
+            "per100": {
+                "calories": 450,
+                "protein": 9,
+                "carbs": 62,
+                "fat": 18,
+                "fiber": 2,
+                "sugar": 3
+            },
+            "saturatedFat": 8.5,
+            "transFat": 0.1,
+            "sodium": 1100,
+            "novaGroup": 4,
+            "foodCategory": "READY_MEAL",
+            "productForm": "PACKAGED"
+        },
+        "expect": {
+            "eatProteinScore": 18,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: above WHO limit for total fat, saturated fat and sodium, high in fat, sugar or salt by FSSAI (saturated fat 17% of energy and sodium 2.4 mg per kcal) and high in fat."
+            },
+            "caps": [
+                "ULTRA_PROCESSED",
+                "WHO_SEARO",
+                "FSSAI_HFSS"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": true,
+                "over": [
+                    "saturated fat 17% of energy",
+                    "sodium 2.4 mg per kcal"
+                ]
+            },
+            "warnings": [
+                "Above WHO limit for total fat, saturated fat and sodium",
+                "High in fat, sugar or salt by FSSAI (saturated fat 17% of energy and sodium 2.4 mg per kcal)",
+                "High in fat",
+                "High in saturated fat",
+                "High in salt",
+                "Ultra-processed food"
+            ],
+            "highlights": [
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "amul paneer packed",
+        "input": {
+            "per100": {
+                "calories": 289,
+                "protein": 18,
+                "carbs": 3.5,
+                "fat": 22,
+                "fiber": 0,
+                "sugar": 3.5
+            },
+            "saturatedFat": 14,
+            "transFat": 0.8,
+            "sodium": 30,
+            "novaGroup": 3,
+            "proteinSource": "DAIRY",
+            "foodCategory": "DAIRY",
+            "ingredients": "Milk solids, citric acid"
+        },
+        "expect": {
+            "eatProteinScore": 52,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: above WHO limit for total fat, high in fat and high in saturated fat."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": "ONE_LIMIT",
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Above WHO limit for total fat",
+                "High in fat",
+                "High in saturated fat"
+            ],
+            "highlights": [
+                "High in protein (18 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "No additives",
+                "Low in sugar",
+                "Low in salt"
+            ]
+        }
+    },
+    {
+        "name": "sweet lassi",
+        "input": {
+            "per100": {
+                "calories": 90,
+                "protein": 3,
+                "carbs": 14,
+                "fat": 2.5,
+                "fiber": 0,
+                "sugar": 13
+            },
+            "saturatedFat": 1.6,
+            "transFat": 0,
+            "sodium": 40,
+            "addedSugar": 9,
+            "novaGroup": 3,
+            "isBeverage": true,
+            "proteinSource": "DAIRY",
+            "foodCategory": "DAIRY",
+            "ingredients": "Toned milk, sugar, curd culture"
+        },
+        "expect": {
+            "eatProteinScore": 42,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: above WHO limit for added sugars, high in fat, sugar or salt by FSSAI (sugar 40% of energy) and high in sugar."
+            },
+            "caps": [
+                "WHO_SEARO",
+                "FSSAI_HFSS"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": true,
+                "over": [
+                    "sugar 40% of energy"
+                ]
+            },
+            "warnings": [
+                "Above WHO limit for added sugars",
+                "High in fat, sugar or salt by FSSAI (sugar 40% of energy)",
+                "High in sugar"
+            ],
+            "highlights": [
+                "Source of protein (3 g per 100 ml)",
+                "Complete protein (all essential amino acids)",
+                "No additives",
+                "Low in salt"
+            ]
+        }
+    },
+    {
+        "name": "banana chips as fruit",
+        "input": {
+            "per100": {
+                "calories": 519,
+                "protein": 2.3,
+                "carbs": 58,
+                "fat": 33.6,
+                "fiber": 7.7,
+                "sugar": 35.3
+            },
+            "saturatedFat": 29,
+            "transFat": 0,
+            "sodium": 6,
+            "novaGroup": 1,
+            "foodCategory": "FRUIT"
+        },
+        "expect": {
+            "eatProteinScore": 50,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: high in fat, sugar or salt by FSSAI (saturated fat 50% of energy), high in fat and high in saturated fat."
+            },
+            "caps": [
+                "FSSAI_HFSS"
+            ],
+            "floor": "ONE_LIMIT",
+            "hfss": {
+                "applies": true,
+                "isHfss": true,
+                "over": [
+                    "saturated fat 50% of energy"
+                ]
+            },
+            "warnings": [
+                "High in fat, sugar or salt by FSSAI (saturated fat 50% of energy)",
+                "High in fat",
+                "High in saturated fat",
+                "High in sugar",
+                "Not an unprocessed food: too much saturated fat or salt (fried or salted)"
+            ],
+            "highlights": [
+                "High in fibre",
+                "Low in salt"
+            ]
+        }
+    },
+    {
+        "name": "ghee loose nova2",
+        "input": {
+            "per100": {
+                "calories": 900,
+                "protein": 0,
+                "carbs": 0,
+                "fat": 100,
+                "fiber": 0,
+                "sugar": 0
+            },
+            "saturatedFat": 62,
+            "transFat": 2.5,
+            "sodium": null,
+            "novaGroup": 2,
+            "foodCategory": "OIL_FAT"
+        },
+        "expect": {
+            "eatProteinScore": 50,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: mostly saturated fat (ICMR-NIN advises going easy on ghee, butter and coconut oil) and use in small amounts: ICMR-NIN advises 20–30 g of oil, ghee and butter a day in all."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": "COOKING_FAT",
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Mostly saturated fat (ICMR-NIN advises going easy on ghee, butter and coconut oil)",
+                "Use in small amounts: ICMR-NIN advises 20–30 g of oil, ghee and butter a day in all"
+            ],
+            "highlights": [
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "ghee no nova",
+        "input": {
+            "per100": {
+                "calories": 900,
+                "protein": 0,
+                "carbs": 0,
+                "fat": 100,
+                "fiber": 0,
+                "sugar": 0
+            },
+            "saturatedFat": 62,
+            "transFat": 2.5,
+            "sodium": 0,
+            "foodCategory": "OIL_FAT"
+        },
+        "expect": {
+            "eatProteinScore": 29,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: hydrogenated fat such as vanaspati (ICMR-NIN advises avoiding it), contains trans fat (2.5 g per 100 g) and above WHO limit for saturated fat."
+            },
+            "caps": [
+                "TRANS_FAT",
+                "WHO_SEARO"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Hydrogenated fat such as vanaspati (ICMR-NIN advises avoiding it)",
+                "Contains trans fat (2.5 g per 100 g)",
+                "Above WHO limit for saturated fat",
+                "Not within WHO limits: trans fat above 1% of energy (2.5 g per 100 g)"
+            ],
+            "highlights": [
+                "Low in sugar",
+                "Low in salt"
+            ]
+        }
+    },
+    {
+        "name": "groundnut oil",
+        "input": {
+            "per100": {
+                "calories": 900,
+                "protein": 0,
+                "carbs": 0,
+                "fat": 100,
+                "fiber": 0,
+                "sugar": 0
+            },
+            "saturatedFat": 18,
+            "transFat": 0,
+            "sodium": 0,
+            "novaGroup": 2,
+            "foodCategory": "OIL_FAT",
+            "ingredients": "Groundnut oil"
+        },
+        "expect": {
+            "eatProteinScore": 65,
+            "grade": "GOOD",
+            "verdict": {
+                "code": "HEALTHY",
+                "label": "Good choice",
+                "summary": "Good choice: mostly unsaturated fat, no additives and low in sugar. Watch: use in small amounts: ICMR-NIN advises 20–30 g of oil, ghee and butter a day in all."
+            },
+            "caps": [],
+            "floor": "COOKING_FAT",
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Use in small amounts: ICMR-NIN advises 20–30 g of oil, ghee and butter a day in all"
+            ],
+            "highlights": [
+                "Mostly unsaturated fat",
+                "No additives",
+                "Low in sugar",
+                "Low in salt",
+                "Within WHO limits for fats, oils and fat emulsions"
+            ]
+        }
+    },
+    {
+        "name": "vanaspati",
+        "input": {
+            "per100": {
+                "calories": 900,
+                "protein": 0,
+                "carbs": 0,
+                "fat": 100,
+                "fiber": 0,
+                "sugar": 0
+            },
+            "saturatedFat": 45,
+            "transFat": 8,
+            "sodium": 0,
+            "foodCategory": "OIL_FAT",
+            "ingredients": "Hydrogenated vegetable oil"
+        },
+        "expect": {
+            "eatProteinScore": 37,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: hydrogenated fat such as vanaspati (ICMR-NIN advises avoiding it), contains trans fat (8 g per 100 g) and above WHO limit for saturated fat."
+            },
+            "caps": [
+                "TRANS_FAT",
+                "ULTRA_PROCESSED",
+                "WHO_SEARO"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Hydrogenated fat such as vanaspati (ICMR-NIN advises avoiding it)",
+                "Contains trans fat (8 g per 100 g)",
+                "Above WHO limit for saturated fat",
+                "Not within WHO limits: trans fat above 1% of energy (8 g per 100 g)",
+                "Ultra-processed food"
+            ],
+            "highlights": [
+                "No additives",
+                "Low in sugar",
+                "Low in salt"
+            ]
+        }
+    },
+    {
+        "name": "coconut oil",
+        "input": {
+            "per100": {
+                "calories": 900,
+                "protein": 0,
+                "carbs": 0,
+                "fat": 100,
+                "fiber": 0,
+                "sugar": 0
+            },
+            "saturatedFat": 87,
+            "transFat": 0,
+            "sodium": 0,
+            "novaGroup": 2,
+            "foodCategory": "OIL_FAT",
+            "ingredients": "Coconut oil"
+        },
+        "expect": {
+            "eatProteinScore": 50,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: mostly saturated fat (ICMR-NIN advises going easy on ghee, butter and coconut oil) and use in small amounts: ICMR-NIN advises 20–30 g of oil, ghee and butter a day in all."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": "COOKING_FAT",
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Mostly saturated fat (ICMR-NIN advises going easy on ghee, butter and coconut oil)",
+                "Use in small amounts: ICMR-NIN advises 20–30 g of oil, ghee and butter a day in all"
+            ],
+            "highlights": [
+                "No additives",
+                "Low in sugar",
+                "Low in salt"
+            ]
+        }
+    },
+    {
+        "name": "unrated",
+        "input": {
+            "per100": {
+                "calories": 100,
+                "protein": 5,
+                "carbs": 10,
+                "fat": 4,
+                "fiber": 1,
+                "sugar": null
+            },
+            "saturatedFat": null,
+            "sodium": null
+        },
+        "expect": {
+            "eatProteinScore": null,
+            "grade": "UNRATED",
+            "verdict": {
+                "code": "UNKNOWN",
+                "label": "Not enough information",
+                "summary": "Not enough information: some nutrition details are still missing."
+            },
+            "caps": [],
+            "floor": null,
+            "hfss": {
+                "applies": true,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [],
+            "highlights": []
+        }
+    },
+    {
+        "name": "dish chicken-biryani",
+        "input": {
+            "per100": {
+                "calories": 193.0,
+                "protein": 8.08,
+                "carbs": 17.69,
+                "fat": 9.84,
+                "fiber": 1.25,
+                "sugar": 1.33
+            },
+            "saturatedFat": 2.32,
+            "transFat": 0.01,
+            "sodium": 336.0,
+            "ingredients": "Chicken, Rice, Onion, Curd, Groundnut oil, Ghee, Lemon, Ginger, Garlic, Mint leaves, Coriander leaves, Chillies, Salt, Turmeric powder, Cardamom, Cloves",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "MEAT_FISH",
+            "foodCategory": "READY_MEAL",
+            "servingGrams": 350
+        },
+        "expect": {
+            "eatProteinScore": 50,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: above WHO limit for total fat."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": "ONE_LIMIT",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Above WHO limit for total fat"
+            ],
+            "highlights": [
+                "Source of protein (8.08 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "No additives",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "dish dal-tadka",
+        "input": {
+            "per100": {
+                "calories": 89.0,
+                "protein": 3.99,
+                "carbs": 10.59,
+                "fat": 3.19,
+                "fiber": 2.17,
+                "sugar": 0.94
+            },
+            "saturatedFat": 1.46,
+            "transFat": 0.01,
+            "sodium": 307.0,
+            "ingredients": "Red gram, Tomato, Onion, Ghee, Groundnut oil, Garlic, Chillies, Salt, Ginger, Coriander leaves, Cumin seeds, Turmeric powder",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "LEGUME",
+            "foodCategory": "LEGUME",
+            "servingGrams": 200
+        },
+        "expect": {
+            "eatProteinScore": 70,
+            "grade": "GOOD",
+            "verdict": {
+                "code": "HEALTHY",
+                "label": "Good choice",
+                "summary": "Good choice: no additives, low in saturated fat and low in sugar."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [],
+            "highlights": [
+                "No additives",
+                "Low in saturated fat",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "dish sambar",
+        "input": {
+            "per100": {
+                "calories": 58.0,
+                "protein": 2.57,
+                "carbs": 7.55,
+                "fat": 1.72,
+                "fiber": 2.47,
+                "sugar": 1.86
+            },
+            "saturatedFat": 0.3,
+            "transFat": 0.0,
+            "sodium": 297.0,
+            "ingredients": "Red gram, Tomato, Drumstick, Brinjal - all varieties, Onion, Ladies finger, Carrot, Tamarind, Groundnut oil, Salt, Coriander seeds, Chillies, Jaggery, Bengal gram, Mustard seeds, Curry leaves, Fenugreek seeds, Cumin seeds",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "LEGUME",
+            "foodCategory": "LEGUME",
+            "servingGrams": 200
+        },
+        "expect": {
+            "eatProteinScore": 72,
+            "grade": "GOOD",
+            "verdict": {
+                "code": "HEALTHY",
+                "label": "Good choice",
+                "summary": "Good choice: no additives, low in fat and low in saturated fat."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [],
+            "highlights": [
+                "No additives",
+                "Low in fat",
+                "Low in saturated fat",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "dish chicken-curry",
+        "input": {
+            "per100": {
+                "calories": 155.0,
+                "protein": 9.84,
+                "carbs": 3.08,
+                "fat": 11.42,
+                "fiber": 1.52,
+                "sugar": 1.51
+            },
+            "saturatedFat": 1.34,
+            "transFat": 0.0,
+            "sodium": 385.0,
+            "ingredients": "Chicken, Onion, Tomato, Groundnut oil, Ginger, Garlic, Salt, Chillies, Coriander seeds, Coriander leaves, Curry leaves, Turmeric powder, Cardamom, Cloves",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "MEAT_FISH",
+            "foodCategory": "READY_MEAL",
+            "servingGrams": 250
+        },
+        "expect": {
+            "eatProteinScore": 51,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: above WHO limit for total fat and sodium."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": "ONE_LIMIT",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Above WHO limit for total fat and sodium"
+            ],
+            "highlights": [
+                "Source of protein (9.84 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "No additives",
+                "Low in saturated fat",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "dish onion-pakoda",
+        "input": {
+            "per100": {
+                "calories": 342.0,
+                "protein": 9.22,
+                "carbs": 28.59,
+                "fat": 20.68,
+                "fiber": 7.42,
+                "sugar": 4.53
+            },
+            "saturatedFat": 3.75,
+            "transFat": 0.0,
+            "sodium": 462.0,
+            "ingredients": "Onion, Bengal gram, Groundnut oil, Rice, Chillies, Salt, Curry leaves",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "LEGUME",
+            "foodCategory": "SNACK",
+            "servingGrams": 100
+        },
+        "expect": {
+            "eatProteinScore": 43,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: above WHO limit for total fat, sodium and energy and high in fat."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Above WHO limit for total fat, sodium and energy",
+                "High in fat"
+            ],
+            "highlights": [
+                "High in fibre",
+                "No additives",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "dish butter-roti",
+        "input": {
+            "per100": {
+                "calories": 286.0,
+                "protein": 6.57,
+                "carbs": 39.55,
+                "fat": 10.79,
+                "fiber": 6.99,
+                "sugar": 1.17
+            },
+            "saturatedFat": 7.12,
+            "transFat": 0.3,
+            "sodium": 241.0,
+            "ingredients": "Wheat flour, Butter, Salt",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "CEREAL",
+            "foodCategory": "WHOLE_GRAIN",
+            "servingGrams": 85
+        },
+        "expect": {
+            "eatProteinScore": 61,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: high in saturated fat."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "High in saturated fat"
+            ],
+            "highlights": [
+                "High in fibre",
+                "No additives",
+                "Low in sugar",
+                "Within WHO limits for cereals"
+            ]
+        }
+    },
+    {
+        "name": "dish tandoori-chicken",
+        "input": {
+            "per100": {
+                "calories": 260.0,
+                "protein": 21.92,
+                "carbs": 2.06,
+                "fat": 18.02,
+                "fiber": 0.74,
+                "sugar": 1.27
+            },
+            "saturatedFat": 2.42,
+            "transFat": 0.0,
+            "sodium": 565.0,
+            "ingredients": "Chicken, Curd, Groundnut oil, Lemon, Ginger, Garlic, Chillies, Salt, Cardamom, Cloves",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "MEAT_FISH",
+            "foodCategory": "MEAT",
+            "servingGrams": 250
+        },
+        "expect": {
+            "eatProteinScore": 55,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: above WHO limit for total fat and high in fat."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": "ONE_LIMIT",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Above WHO limit for total fat",
+                "High in fat"
+            ],
+            "highlights": [
+                "High in protein (21.92 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "No additives",
+                "Low in sugar"
+            ]
+        }
+    },
+    {
+        "name": "dish tomato-soup",
+        "input": {
+            "per100": {
+                "calories": 42.0,
+                "protein": 0.66,
+                "carbs": 4.05,
+                "fat": 2.44,
+                "fiber": 1.13,
+                "sugar": 2.07
+            },
+            "saturatedFat": 1.59,
+            "transFat": 0.06,
+            "sodium": 223.0,
+            "ingredients": "Tomato, Onion, Fresh cream, Butter, Cornflour, Sugar, Salt",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": null,
+            "foodCategory": "READY_MEAL",
+            "servingGrams": 250
+        },
+        "expect": {
+            "eatProteinScore": 51,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: little protein or fibre."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [],
+            "highlights": [
+                "No additives",
+                "Low in fat",
+                "Low in sugar",
+                "Within WHO limits for composite foods (ready meals)"
+            ]
+        }
+    },
+    {
+        "name": "dish plain-rice",
+        "input": {
+            "per100": {
+                "calories": 119.0,
+                "protein": 2.65,
+                "carbs": 26.08,
+                "fat": 0.17,
+                "fiber": 0.94,
+                "sugar": 0.23
+            },
+            "saturatedFat": 0.06,
+            "transFat": 0.0,
+            "sodium": 1.0,
+            "ingredients": "Rice",
+            "novaGroup": 1,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "CEREAL",
+            "foodCategory": "REFINED_GRAIN",
+            "servingGrams": 150
+        },
+        "expect": {
+            "eatProteinScore": 65,
+            "grade": "GOOD",
+            "verdict": {
+                "code": "HEALTHY",
+                "label": "Good choice",
+                "summary": "Good choice: plain grain, no additives and low in fat. Watch: refined grain (ICMR-NIN advises whole grains and millets)."
+            },
+            "caps": [],
+            "floor": "WHOLE_FOOD",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Refined grain (ICMR-NIN advises whole grains and millets)"
+            ],
+            "highlights": [
+                "Plain grain",
+                "No additives",
+                "Low in fat",
+                "Low in saturated fat",
+                "Low in sugar",
+                "Low in salt",
+                "Within WHO limits for cereals"
+            ]
+        }
+    },
+    {
+        "name": "dish paneer-butter-masala",
+        "input": {
+            "per100": {
+                "calories": 205.0,
+                "protein": 7.95,
+                "carbs": 9.4,
+                "fat": 14.94,
+                "fiber": 1.54,
+                "sugar": 6.71
+            },
+            "saturatedFat": 7.91,
+            "transFat": 0.17,
+            "sodium": 376.0,
+            "ingredients": "Tomato, Paneer, Onion, Fresh cream, Butter, Cashew nut, Groundnut oil, Ginger, Garlic, Sugar, Salt, Chillies, Cardamom",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "DAIRY",
+            "foodCategory": "READY_MEAL",
+            "servingGrams": 200
+        },
+        "expect": {
+            "eatProteinScore": 39,
+            "grade": "LIMIT",
+            "verdict": {
+                "code": "UNHEALTHY",
+                "label": "Limit",
+                "summary": "Limit: above WHO limit for total fat, saturated fat and sodium and high in saturated fat."
+            },
+            "caps": [
+                "WHO_SEARO"
+            ],
+            "floor": null,
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Above WHO limit for total fat, saturated fat and sodium",
+                "High in saturated fat"
+            ],
+            "highlights": [
+                "Source of protein (7.95 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "No additives"
+            ]
+        }
+    },
+    {
+        "name": "dish chicken-tikka",
+        "input": {
+            "per100": {
+                "calories": 239.0,
+                "protein": 24.3,
+                "carbs": 2.13,
+                "fat": 14.73,
+                "fiber": 0.75,
+                "sugar": 1.27
+            },
+            "saturatedFat": 2.18,
+            "transFat": 0.0,
+            "sodium": 545.0,
+            "ingredients": "Chicken, Curd, Groundnut oil, Lemon, Ginger, Garlic, Chillies, Salt, Cardamom, Cloves",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "MEAT_FISH",
+            "foodCategory": "MEAT",
+            "servingGrams": 200
+        },
+        "expect": {
+            "eatProteinScore": 58,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: salty: 1.4 g salt per 100 g, 2.7 g per serving (ICMR-NIN advises under 5 g a day)."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [],
+            "highlights": [
+                "High in protein (24.3 g per 100 g)",
+                "Complete protein (all essential amino acids)",
+                "No additives",
+                "Low in sugar",
+                "Within WHO limits for fresh and frozen meat, poultry, fish and seafood"
+            ]
+        }
+    },
+    {
+        "name": "dish idli",
+        "input": {
+            "per100": {
+                "calories": 151.0,
+                "protein": 5.2,
+                "carbs": 30.68,
+                "fat": 0.39,
+                "fiber": 2.71,
+                "sugar": 0.31
+            },
+            "saturatedFat": 0.08,
+            "transFat": 0.0,
+            "sodium": 253.0,
+            "ingredients": "Rice, Black gram, Salt, Fenugreek seeds",
+            "novaGroup": 3,
+            "productForm": "FRESH_PREPARED",
+            "proteinSource": "MIXED_PLANT",
+            "foodCategory": "REFINED_GRAIN",
+            "servingGrams": 80
+        },
+        "expect": {
+            "eatProteinScore": 58,
+            "grade": "MODERATE",
+            "verdict": {
+                "code": "MODERATE",
+                "label": "Moderate choice",
+                "summary": "Moderate choice: refined grain (ICMR-NIN advises whole grains and millets)."
+            },
+            "caps": [],
+            "floor": "WITHIN_LIMITS",
+            "hfss": {
+                "applies": false,
+                "isHfss": false,
+                "over": []
+            },
+            "warnings": [
+                "Refined grain (ICMR-NIN advises whole grains and millets)"
+            ],
+            "highlights": [
+                "No additives",
+                "Low in fat",
+                "Low in saturated fat",
+                "Low in sugar",
+                "Within WHO limits for cereals"
+            ]
+        }
+    }
+]

@@ -108,7 +108,9 @@ export function comboNutrition(input: ComboPart[]) {
   };
   const missing = (key: string) => parts.filter((_, i) => lacks(i, key)).map((p) => p.name);
   const novaGroups: Array<number | null> = parts.map((p) => p.health.nova?.group ?? null);
-  const novaGroup = novaGroups.includes(null) ? null : Math.max(...(novaGroups as number[]));
+  // A part whose processing is unknown (a restaurant dish with no ingredient list)
+  // counts as prepared food (NOVA 3): guessing from dish names would call the pack unprocessed.
+  const novaGroup = novaGroups.length ? Math.max(...novaGroups.map((g) => g ?? 3)) : null;
   let ingredients: string | null = null;
   if (novaGroup !== 1) {
     ingredients = parts

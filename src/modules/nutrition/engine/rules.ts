@@ -29,7 +29,17 @@ export function references() {
     {
       code: 'ICMR_NIN_DGI_2024',
       name: 'ICMR-NIN Dietary Guidelines for Indians (2024), "My Plate for the Day"',
-      usedFor: 'Food groups that earn points (vegetables, fruit, pulses, whole grains, milk/curd, eggs, nuts)',
+      usedFor: 'Food groups that earn points (vegetables, fruit, pulses, whole grains, milk/curd, eggs, nuts); refined grains flagged (whole grains and millets preferred)',
+    },
+    {
+      code: 'EP_INDIAN_RECIPES',
+      name: 'EatProtein standard Indian recipes, calculated from IFCT 2017 (INDB method)',
+      usedFor: 'Restaurant and home dishes: raw ingredients in grams, divided by the cooked weight; checked by an admin before customers see a grade',
+    },
+    {
+      code: 'FSSAI_HFSS',
+      name: 'FSSAI HFSS definition (Labelling and Display Amendment, 2022 draft)',
+      usedFor: 'Packaged food is HFSS when energy from total sugar > 10%, energy from saturated fat > 10% or sodium > 1 mg/kcal',
     },
     {
       code: 'FSSAI_LABELLING_2020',
@@ -118,7 +128,25 @@ export function scoring() {
       { code: 'TRANS_FAT', rule: `More than ${limits.transFatLimit} g trans fat per 100 g`, maxScore: limits.transFatMaxScore, reference: 'FSSAI_LABELLING_2020' },
       { code: 'HIGH_CONCERN_ADDITIVE', rule: 'Contains a high-concern additive', maxScore: limits.highConcernAdditiveMaxScore, reference: null },
       { code: 'ULTRA_PROCESSED', rule: 'NOVA 4', maxScore: limits.ultraProcessedMaxScore, reference: 'NOVA' },
+      {
+        code: 'FSSAI_HFSS',
+        rule: `Packaged food meeting one HFSS criterion; two or more: ${limits.hfssManyMaxScore}. Saturated fat not counted for dairy, nuts, seeds and oils; only added sugar for dairy, fruit and vegetables`,
+        maxScore: limits.hfssOneMaxScore,
+        reference: 'FSSAI_HFSS',
+      },
       { code: 'WHOLE_FOOD', rule: 'Unprocessed food with nothing to limit', minScore: limits.wholeFoodFloor, reference: null },
+      {
+        code: 'COOKING_FAT',
+        rule: `Ghee, butter and oils are judged by fat quality and amount: oils with saturated fat up to ${HealthScore.COOKING_FAT.unsaturatedMaxSatPct}% of the fat are at least Good (${HealthScore.COOKING_FAT.unsaturatedFloor}); ghee, butter, coconut and palm oil at least Moderate (${HealthScore.COOKING_FAT.saturatedFloor}); hydrogenated fat gets no floor. Advice: 20–30 g visible fat a day in all`,
+        minScore: HealthScore.COOKING_FAT.saturatedFloor,
+        reference: 'ICMR_NIN_DGI_2024',
+      },
+      {
+        code: 'WITHIN_LIMITS',
+        rule: 'Crosses no FSSAI HFSS, WHO SEARO, trans fat or high-concern additive limit (or only one): never Limit',
+        minScore: limits.withinLimitsFloor,
+        reference: 'ICMR_NIN_DGI_2024',
+      },
     ],
     categories,
     proteinSources: HealthScore.PROTEIN_SOURCES,
