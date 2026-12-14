@@ -5,23 +5,48 @@ import { Db, KNEX } from './db.service';
 import { Models } from './models.service';
 
 /**
- * PostgreSQL via DATABASE_URL (production) or individual DB_* env vars (local/legacy).
- * pg returns proper typed values; dates come back as strings via pg's string parsers
- * so date handling stays compatible with the PHP MySQLi behaviour the code was built on.
+ * MySQL (default): mysql2 settings that make rows look like PHP mysqli rows:
+ * - every column comes back as a string (NULL stays null), the text-protocol
+ *   behaviour the JSON responses were built on;
+ * - affectedRows counts changed rows, not matched rows (no FOUND_ROWS flag),
+ *   because some code branches on "0 rows changed".
+ *
+ * PostgreSQL (DB_CLIENT=pg): NOT READY. The queries are still MySQL SQL
+ * (IFNULL, DATE_FORMAT, insertId, camelCase aliases that pg lowercases, ...);
+ * only switch once that port is done and checked against a real database.
  */
 export function knexConfig(config: AppConfig): Knex.Config {
-  const connection = config.db.url
-    ? { connectionString: config.db.url, ssl: config.db.ssl ? { rejectUnauthorized: false } : false }
-    : {
-        host: config.db.host,
-        port: config.db.port,
-        user: config.db.user,
-        password: config.db.password,
-        database: config.db.database,
-      };
+  if (config.db.client === 'pg') {
+    return {
+      client: 'pg',
+      connection: config.db.url
+        ? { connectionString: config.db.url, ssl: config.db.ssl ? { rejectUnauthorized: false } : false }
+        : {
+            host: config.db.host,
+            port: config.db.port,
+            user: config.db.user,
+            password: config.db.password,
+            database: config.db.database,
+          },
+      pool: { min: 0, max: config.db.poolMax },
+      debug: config.db.debug,
+    };
+  }
   return {
-    client: 'pg',
-    connection,
+    client: 'mysql2',
+    connection: {
+      host: config.db.host,
+      port: config.db.port,
+      user: config.db.user,
+      password: config.db.password,
+      database: config.db.database,
+      charset: 'utf8mb4',
+      flags: ['-FOUND_ROWS'],
+      dateStrings: true,
+      supportBigNumbers: true,
+      bigNumberStrings: true,
+      typeCast: (field: any, _next: () => unknown) => field.string(),
+    } as any,
     pool: { min: 0, max: config.db.poolMax },
     debug: config.db.debug,
   };

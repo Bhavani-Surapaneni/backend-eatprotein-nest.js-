@@ -47,13 +47,14 @@ export class AppConfig {
   readonly legacySilentDbErrors = envBool(['LEGACY_SILENT_DB_ERRORS'], (env(['NODE_ENV', 'CI_ENVIRONMENT'], 'production') ?? 'production') === 'production');
 
   readonly db = {
-    /** Full PostgreSQL connection string (takes priority over individual fields). */
+    /** mysql2 (default) or pg. pg is not ready yet: see database.module.ts. */
+    client: (env(['DB_CLIENT'], 'mysql2') === 'pg' ? 'pg' : 'mysql2') as 'pg' | 'mysql2',
+    /** pg only: full connection string (takes priority over the DB_* fields). */
     url: env(['DATABASE_URL'], undefined),
-    /** Set true when DATABASE_URL is a managed cloud DB that requires TLS. */
+    /** pg only: set true when DATABASE_URL is a managed cloud DB that requires TLS. */
     ssl: envBool(['DATABASE_SSL'], false),
-    // Individual fields — used when DATABASE_URL is not set (local dev / legacy).
     host: env(['DB_HOST', 'database.default.hostname'], '127.0.0.1')!,
-    port: envInt(['DB_PORT', 'database.default.port'], 5432),
+    port: envInt(['DB_PORT', 'database.default.port'], env(['DB_CLIENT']) === 'pg' ? 5432 : 3306),
     user: env(['DB_USER', 'database.default.username'], 'root')!,
     password: env(['DB_PASSWORD', 'database.default.password'], '')!,
     database: env(['DB_NAME', 'database.default.database'], '')!,
@@ -161,7 +162,7 @@ export class AppConfig {
   assertValid(): void {
     const missing: string[] = [];
     if (!this.apiAccessKey) missing.push('API_ACCESS_KEY');
-    if (!this.db.url && !this.db.database) missing.push('DATABASE_URL or DB_NAME');
+    if (!(this.db.client === 'pg' && this.db.url) && !this.db.database) missing.push('DB_NAME (or DATABASE_URL with DB_CLIENT=pg)');
     if (missing.length) throw new Error(`Missing required settings: ${missing.join(', ')}`);
   }
 }

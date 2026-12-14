@@ -1,0 +1,52 @@
+# Pull request: type-check, test and build.
+# Push to main: the same, then deploy to the Lightsail server (pull, build, migrate, restart).
+# Repo secrets: LIGHTSAIL_HOST, LIGHTSAIL_USER, LIGHTSAIL_SSH_KEY
+name: backend
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --ci
+      - run: npm run build
+
+  deploy:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.LIGHTSAIL_HOST }}
+          username: ${{ secrets.LIGHTSAIL_USER }}
+          key: ${{ secrets.LIGHTSAIL_SSH_KEY }}
+          command_timeout: 15m
+          script: |
+            set -e
+            cd ~/backend
+            git fetch --quiet origin main
+            git reset --hard origin/main
+            npm ci
+            npm run build
+            set -a; . ./.env; set +a
+            npx knex --knexfile database/knexfile.js migrate:latest
+            pm2 restart ep-api --update-env
+            sleep 3
+            curl -fsS -o /dev/null http://127.0.0.1:3000/ || (pm2 logs ep-api --lines 40 --nostream; exit 1)
